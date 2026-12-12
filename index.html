@@ -233,8 +233,8 @@ function progress(){
 }
 
 function render(){
-  const q=$('#q').value.trim().toLowerCase(),c=$('#cat').value;
-  const vis=items.filter(i=>(!c||i.c.split(' / ').includes(c))&&(filt==='all'||(filt==='got')===got.has(i.k))&&(!q||i.n.toLowerCase().includes(q)||i.l.toLowerCase().includes(q)||(i.i&&i.i.toLowerCase().includes(q))));
+  const q=$('#q').value.trim().toLowerCase(),c=$('#cat').value;const qid=/^fe[0-9a-f]{6}$/.test(q)?'fexxx'+q.slice(5):(/^[0-9a-f]{8}$/.test(q)&&q.slice(0,2)>'04'?'xx'+q.slice(2):null);
+  const vis=items.filter(i=>(!c||i.c.split(' / ').includes(c))&&(filt==='all'||(filt==='got')===got.has(i.k))&&(!q||i.n.toLowerCase().includes(q)||i.l.toLowerCase().includes(q)||(i.i&&(i.i.toLowerCase().includes(q)||(qid&&i.i.toLowerCase()===qid)))));
   const groups={};for(const i of vis)(groups[letterOf(i.n)]||=[]).push(i);
   const keys=Object.keys(groups).sort((a,b)=>a==='#'?-1:b==='#'?1:a.localeCompare(b));
   $('#list').innerHTML=vis.length?keys.map(L=>`<h2 class="letter" id="L-${L==='#'?'num':L}">${L}</h2><ul>${groups[L].map(i=>`<li${i.u?' class="cu"':''}><button class="it${got.has(i.k)?' on':''}" data-k="${esc(i.k)}" aria-pressed="${got.has(i.k)}"><span class="box">${tick}</span><span class="nm">${esc(i.n)}${i.i?` <span class="fid">${esc(i.i)}</span>`:''}${i.v?` <span class="var">variante ${esc(i.v)}</span>`:''}</span><span class="tag">${esc(i.c)}</span><span class="lc"><b>Onde:</b> ${esc(i.l||'—')}${i.u?' · <span class="you">adicionado por você</span>':''}</span></button>${i.u?`<button class="rm" data-rm="${esc(i.k)}" aria-label="Remover ${esc(i.n)}" title="Remover">${xIcon}</button>`:''}</li>`).join('')}</ul>`).join(''):'<p class="empty">Nenhum item encontrado com esses filtros.</p>';
